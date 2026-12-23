@@ -1,0 +1,23 @@
+name: Build IPA
+on:
+  push:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - run: xcodegen generate
+      - run: |
+          xcodebuild -project LiDARScan3D.xcodeproj -scheme LiDARScan3D \
+            -configuration Release -sdk iphoneos -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY=""
+      - run: |
+          mkdir Payload
+          cp -R build/Build/Products/Release-iphoneos/LiDARScan3D.app Payload/
+          zip -qr LiDARScan3D.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LiDARScan3D-ipa
+          path: LiDARScan3D.ipa
