@@ -7,6 +7,9 @@ jobs:
     runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
+      - run: |
+          mkdir -p Sources/Assets.xcassets
+          mv Sources/AppIcon.appiconset Sources/Contents.json Sources/Assets.xcassets/
       - run: brew install xcodegen
       - run: xcodegen generate
       - run: |
